@@ -17,3 +17,7 @@ http://plakar.home.tracepanic.com {
 	}
 	respond "Plakar is only available on the home network" 403
 }
+
+http://dash.home.tracepanic.com {
+	reverse_proxy homepage:3000
+}

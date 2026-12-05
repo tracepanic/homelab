@@ -1,0 +1,12 @@
+title: server1
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+layout:
+  Apps:
+    style: row
+    columns: 3
+  Infrastructure:
+    style: row
+    columns: 3
