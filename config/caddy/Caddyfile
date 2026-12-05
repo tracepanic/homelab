@@ -9,3 +9,11 @@ http://dns.home.tracepanic.com {
 http://server1.kooka-diphda.ts.net {
 	reverse_proxy immich_server:2283
 }
+
+http://plakar.home.tracepanic.com {
+	@lan remote_ip 192.168.100.0/24
+	handle @lan {
+		reverse_proxy host.docker.internal:9090
+	}
+	respond "Plakar is only available on the home network" 403
+}

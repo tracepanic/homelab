@@ -1,0 +1,14 @@
+[Unit]
+Description=Plakar web UI for the B2 backup store
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Environment=HOME=/root
+EnvironmentFile=/root/.config/plakar-secrets/ui.env
+ExecStart=/usr/bin/plakar at @b2 ui -no-spawn -addr 172.17.0.1:9090
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -13,6 +13,9 @@ services:
       - ../../data/caddy/data:/data
       - ../../data/caddy/config:/config
 
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
     networks:
       - proxy
 
