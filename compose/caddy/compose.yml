@@ -1,0 +1,21 @@
+services:
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      - ../../config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../data/caddy/data:/data
+      - ../../data/caddy/config:/config
+
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
