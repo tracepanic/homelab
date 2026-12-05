@@ -3,6 +3,11 @@ services:
     image: adguard/adguardhome:latest
     container_name: adguard
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nslookup", "photos.home.tracepanic.com", "127.0.0.1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
     volumes:
       - ../../config/adguard:/opt/adguardhome/conf
