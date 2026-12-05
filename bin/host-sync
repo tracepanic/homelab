@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+HOST="$REPO/host"
+
+usage() {
+  cat <<EOF
+usage: host-sync <command>
+
+  status    list host files that differ from the repo
+  diff      show the differences (live system -> repo)
+  pull      copy live system files into the repo
+  apply     install repo files onto the system with sudo
+EOF
+}
+
+files() { (cd "$HOST" && find . -type f | sed 's|^\./|/|' | sort); }
+
+status() {
+  local f
+  while read -r f; do
+    if [[ ! -e "$f" ]]; then echo "missing  $f"
+    elif ! cmp -s "$HOST$f" "$f"; then echo "differs  $f"
+    fi
+  done < <(files)
+}
+
+case "${1:-}" in
+  status) status ;;
+  diff) while read -r f; do diff -u --label "live:$f" --label "repo:$f" "$f" "$HOST$f" 2>/dev/null || true; done < <(files) ;;
+  pull) while read -r f; do [[ -e "$f" ]] && cp "$f" "$HOST$f"; done < <(files); status ;;
+  apply)
+    changed=$(status | awk '{print $2}')
+    [[ -n "$changed" ]] || { echo "nothing to apply"; exit 0; }
+    for f in $changed; do
+      mode=$( [[ -x "$HOST$f" ]] && echo 755 || echo 644 )
+      sudo install -D -m "$mode" -o root -g root "$HOST$f" "$f"
+      echo "installed $f"
+    done
+    echo "reload what changed: sshd, systemd-networkd, docker, systemd-logind"
+    ;;
+  *) usage ;;
+esac

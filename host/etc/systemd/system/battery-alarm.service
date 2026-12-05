@@ -1,0 +1,12 @@
+[Unit]
+Description=Low Battery Audible Alarm
+After=sound.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/battery-alarm.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
