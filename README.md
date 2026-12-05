@@ -32,7 +32,6 @@ Not in git: `data/` (service data), `backups/`, every `.env` file and `config/ad
 | `immich` | Photo library and phone backup | `http://photos.home.tracepanic.com` through Caddy |
 | `caddy` | Reverse proxy on ports 80 and 443 | |
 | `dns` | AdGuard Home, DNS for the network. Custom `*.home.tracepanic.com` names live in its DNS rewrites. | port 53. Admin UI at `http://dns.home.tracepanic.com` |
-| `ngrok` | Public tunnel for Immich | `photos.lab.tracepanic.com`. Being replaced by Tailscale. |
 
 Stacks that sit behind Caddy join the external Docker network `proxy`. Create it once on a new machine with `docker network create proxy`.
 

@@ -1,4 +1,4 @@
-http://photos.home.tracepanic.com, http://photos.lab.tracepanic.com, http://ideal-snapper-mint.ngrok-free.app {
+http://photos.home.tracepanic.com {
 	reverse_proxy immich_server:2283
 }
 
