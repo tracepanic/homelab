@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LAB_ROOT="${LAB_ROOT:-$HOME/lab}"
+
+die() { echo "lab: $*" >&2; exit 1; }
+
+usage() {
+  cat <<EOF
+usage: lab <command> [name] [args]
+
+  new <name>             create $LAB_ROOT/<name> from the template
+  ls                     list experiments, their containers and disk use
+  up <name> [svc...]     start services in the background
+  run <name> <svc> [cmd] run a one-off service container, removed on exit
+  down <name>            stop and remove containers, keep volumes and files
+  logs <name> [svc]      follow logs
+  sh <name> <svc>        open a shell in a running service
+  rm <name> [-y]         remove containers, volumes, local images and the directory
+  orphans                list lab containers and volumes whose directory is gone
+EOF
+}
+
+need_name() {
+  [[ -n "${1:-}" ]] || die "missing experiment name"
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "name must be lowercase letters, digits and dashes"
+}
+
+dc() {
+  local name=$1; shift
+  [[ -f "$LAB_ROOT/$name/compose.yml" ]] || die "no experiment '$name' in $LAB_ROOT"
+  docker compose -p "lab-$name" --project-directory "$LAB_ROOT/$name" -f "$LAB_ROOT/$name/compose.yml" "$@"
+}
+
+cmd_new() {
+  need_name "${1:-}"
+  local dir="$LAB_ROOT/$1"
+  [[ -e "$dir" ]] && die "$dir already exists"
+  mkdir -p "$dir"/{src,data,logs}
+  cat > "$dir/compose.yml" <<EOF
+name: lab-$1
+
+services:
+  app:
+    image: alpine:latest
+    user: "\${UID:-1000}:\${GID:-1000}"
+    working_dir: /work
+    volumes:
+      - ./src:/work
+      - ./logs:/logs
+    command: ["sh", "-c", "echo hello from $1"]
+    cpus: 3
+    mem_limit: 4g
+EOF
+  printf 'UID=%s\nGID=%s\n' "$(id -u)" "$(id -g)" > "$dir/.env"
+  echo "created $dir"
+}
+
+cmd_ls() {
+  [[ -d "$LAB_ROOT" ]] || { echo "no experiments yet"; return; }
+  local any=0
+  for dir in "$LAB_ROOT"/*/; do
+    [[ -f "$dir/compose.yml" ]] || continue
+    any=1
+    local name; name=$(basename "$dir")
+    local size; size=$( (du -sh "$dir" 2>/dev/null || true) | tail -1 | cut -f1)
+    local running; running=$(docker ps -q --filter "label=com.docker.compose.project=lab-$name" | wc -l)
+    local total; total=$(docker ps -aq --filter "label=com.docker.compose.project=lab-$name" | wc -l)
+    printf '%-24s %3s running / %-3s containers  %s\n' "$name" "$running" "$total" "$size"
+  done
+  [[ $any == 1 ]] || echo "no experiments yet"
+}
+
+cmd_rm() {
+  need_name "${1:-}"
+  local name=$1 dir="$LAB_ROOT/$1" yes=${2:-}
+  [[ -d "$dir" ]] || die "no experiment '$name' in $LAB_ROOT"
+  if [[ "$yes" != "-y" ]]; then
+    echo "This deletes $dir and every container, volume and locally built image of lab-$name."
+    read -r -p "Type the name to confirm: " answer
+    [[ "$answer" == "$name" ]] || die "aborted"
+  fi
+  dc "$name" down --volumes --rmi local --remove-orphans || true
+  # Containers often leave root-owned files behind, so delete through a container.
+  docker run --rm -v "$LAB_ROOT:/lab" alpine:latest rm -rf "/lab/$name"
+  echo "removed $name"
+}
+
+cmd_orphans() {
+  docker ps -a --filter "label=com.docker.compose.project" --format '{{.Label "com.docker.compose.project"}} {{.Names}}' \
+    | awk '$1 ~ /^lab-/' | while read -r project cname; do
+        [[ -d "$LAB_ROOT/${project#lab-}" ]] || echo "container $cname ($project)"
+      done
+  docker volume ls --filter "label=com.docker.compose.project" --format '{{.Label "com.docker.compose.project"}} {{.Name}}' \
+    | awk '$1 ~ /^lab-/' | while read -r project vname; do
+        [[ -d "$LAB_ROOT/${project#lab-}" ]] || echo "volume $vname ($project)"
+      done
+}
+
+sub=${1:-}; shift || true
+case "$sub" in
+  new) cmd_new "$@" ;;
+  ls) cmd_ls ;;
+  up) need_name "${1:-}"; n=$1; shift; dc "$n" up -d "$@" ;;
+  run) need_name "${1:-}"; n=$1; shift; dc "$n" run --rm "$@" ;;
+  down) need_name "${1:-}"; dc "$1" down --remove-orphans ;;
+  logs) need_name "${1:-}"; n=$1; shift; dc "$n" logs -f "$@" ;;
+  sh) need_name "${1:-}"; [[ -n "${2:-}" ]] || die "missing service"; dc "$1" exec "$2" sh -c 'command -v bash >/dev/null && exec bash || exec sh' ;;
+  rm) cmd_rm "$@" ;;
+  orphans) cmd_orphans ;;
+  ""|-h|--help|help) usage ;;
+  *) die "unknown command '$sub'" ;;
+esac
