@@ -11,4 +11,11 @@ services:
     ports:
       - "53:53/tcp"
       - "53:53/udp"
-      - "3000:80/tcp"
+
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true
