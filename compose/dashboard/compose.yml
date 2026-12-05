@@ -1,21 +1,37 @@
 services:
-  homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: homepage
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
     restart: unless-stopped
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: dash.home.tracepanic.com,server1.kooka-diphda.ts.net:8443
-      PUID: 1000
-      PGID: 1000
+      APP_URL: http://dash.home.tracepanic.com
     volumes:
-      - ../../config/homepage:/app/config
+      - ../../data/beszel/hub:/beszel_data
+      - ../../data/beszel/socket:/beszel_socket
     ports:
-      - "127.0.0.1:3010:3000"
-    depends_on:
-      - dockerproxy
+      - "127.0.0.1:3010:8090"
     networks:
       - default
       - proxy
+
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: http://127.0.0.1:3010
+      DOCKER_HOST: tcp://127.0.0.1:2375
+    volumes:
+      - ../../data/beszel/agent:/var/lib/beszel-agent
+      - ../../data/beszel/socket:/beszel_socket
+      - ../../data/beszel/fs-home:/extra-filesystems/home:ro
+    depends_on:
+      - dockerproxy
+    profiles: ["agent"]
 
   dockerproxy:
     image: tecnativa/docker-socket-proxy:latest
@@ -26,8 +42,8 @@ services:
       POST: 0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    networks:
-      - default
+    ports:
+      - "127.0.0.1:2375:2375"
 
 networks:
   proxy:

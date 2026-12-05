@@ -19,5 +19,5 @@ http://plakar.home.tracepanic.com {
 }
 
 http://dash.home.tracepanic.com {
-	reverse_proxy homepage:3000
+	reverse_proxy beszel:8090
 }

@@ -32,7 +32,7 @@ Not in git: `data/` (service data), `backups/`, every `.env` file and `config/ad
 | `immich` | Photo library and phone backup | `http://photos.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net` anywhere on Tailscale |
 | `caddy` | Reverse proxy on ports 80 and 443 | |
 | `dns` | AdGuard Home, DNS for the network. Custom `*.home.tracepanic.com` names live in its DNS rewrites. | port 53. Admin UI at `http://dns.home.tracepanic.com` |
-| `dashboard` | Homepage: one page with every service and its live status. Docker access goes through a read-only socket proxy. | `http://dash.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net:8443` on Tailscale |
+| `dashboard` | Beszel: live and historical graphs for CPU, memory, disks, network, temperatures and each container. The agent reads Docker through a read-only socket proxy and talks to the hub over a shared Unix socket. | `http://dash.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net:8443` on Tailscale |
 | Plakar UI | Browse and restore backups. Runs on the host as `plakar-ui.service`, not in Docker. | `http://plakar.home.tracepanic.com`, home network only |
 
 Stacks that sit behind Caddy join the external Docker network `proxy`. Create it once on a new machine with `docker network create proxy`.
@@ -99,4 +99,4 @@ After `apply`, reload what changed: `sshd`, `systemd-networkd`, `docker` or `sys
 ## More
 
 - [docs/runbook.md](docs/runbook.md): updates, backups and restores, rebuilding the machine.
-- New services: add a tile to `config/homepage/services.yaml`. Every `*.home.tracepanic.com` name already resolves to the server, so only Caddy needs a new site block.
+- New services: every `*.home.tracepanic.com` name already resolves to the server, so only Caddy needs a new site block.
