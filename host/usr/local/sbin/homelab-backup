@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+STORE=@b2
+HOMELAB=/home/tracepanic/homelab
+status=0
+
+run() {
+  echo "== $*"
+  if ! "$@"; then
+    echo "FAILED: $*" >&2
+    status=1
+  fi
+}
+
+run plakar at "$STORE" backup -no-progress -check -tag immich,nightly \
+  -ignore "$HOMELAB/data/immich/photos/thumbs" \
+  -ignore "$HOMELAB/data/immich/photos/encoded-video" \
+  "$HOMELAB/data/immich/photos"
+
+run plakar at "$STORE" backup -no-progress -check -tag homelab,nightly \
+  -ignore "$HOMELAB/data/immich" \
+  -ignore "$HOMELAB/data/adguard/data/querylog.json*" \
+  "$HOMELAB"
+
+if [[ "$(date +%u)" == 7 ]]; then
+  run plakar at "$STORE" check -fast
+fi
+
+exit "$status"

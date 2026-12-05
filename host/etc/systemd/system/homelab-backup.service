@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the homelab to Backblaze B2 with Plakar
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/usr/local/sbin/homelab-backup
+Nice=10
+IOSchedulingClass=idle
