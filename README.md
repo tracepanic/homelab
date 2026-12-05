@@ -10,7 +10,7 @@ Config for `server1`, the home server. Everything needed to rebuild it lives her
 | OS | Arch Linux, `linux-lts` kernel |
 | Address | `192.168.100.150`, static, Ethernet only. Wi-Fi is off. |
 | DNS | The host and the LAN resolve through AdGuard on this machine |
-| Power | Laptop battery acts as a UPS. A beeper sounds below 10% on battery. The lid switch is ignored. |
+| Power | Laptop battery acts as a UPS. On battery it beeps below 10% and shuts down cleanly at 5%. The lid switch is ignored. |
 | Access | SSH with keys only. No password logins, no root login. Remote access only through Tailscale. |
 
 ## Layout
