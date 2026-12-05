@@ -30,7 +30,7 @@ Not in git: `data/` (service data), `backups/`, every `.env` file and `config/ad
 | Stack | What | Reached at |
 |---|---|---|
 | `immich` | Photo library and phone backup | `http://photos.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net` anywhere on Tailscale |
-| `caddy` | Reverse proxy on ports 80 and 443 | |
+| `caddy` | Reverse proxy for the `*.home` names, plain HTTP on port 80. Port 443 belongs to Tailscale Serve. | |
 | `dns` | AdGuard Home, DNS for the network. Custom `*.home.tracepanic.com` names live in its DNS rewrites. | port 53. Admin UI at `http://dns.home.tracepanic.com` |
 | `dashboard` | Beszel: live and historical graphs for CPU, memory, disks, network, temperatures and each container. The agent reads Docker through a read-only socket proxy and talks to the hub over a shared Unix socket. | `http://dash.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net:8443` on Tailscale |
 | Plakar UI | Browse and restore backups. Runs on the host as `plakar-ui.service`, not in Docker. | `http://plakar.home.tracepanic.com`, home network only |
