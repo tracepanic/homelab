@@ -5,3 +5,7 @@ http://photos.home.tracepanic.com {
 http://dns.home.tracepanic.com {
 	reverse_proxy adguard:80
 }
+
+http://server1.kooka-diphda.ts.net {
+	reverse_proxy immich_server:2283
+}

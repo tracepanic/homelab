@@ -11,7 +11,7 @@ Config for `server1`, the home server. Everything needed to rebuild it lives her
 | Address | `192.168.100.150`, static, Ethernet only. Wi-Fi is off. |
 | DNS | The host and the LAN resolve through AdGuard on this machine |
 | Power | Laptop battery acts as a UPS. A beeper sounds below 10% on battery. The lid switch is ignored. |
-| Access | SSH with keys only. No password logins, no root login. |
+| Access | SSH with keys only. No password logins, no root login. Remote access only through Tailscale. |
 
 ## Layout
 
@@ -29,11 +29,28 @@ Not in git: `data/` (service data), `backups/`, every `.env` file and `config/ad
 
 | Stack | What | Reached at |
 |---|---|---|
-| `immich` | Photo library and phone backup | `http://photos.home.tracepanic.com` through Caddy |
+| `immich` | Photo library and phone backup | `http://photos.home.tracepanic.com` at home, `https://server1.kooka-diphda.ts.net` anywhere on Tailscale |
 | `caddy` | Reverse proxy on ports 80 and 443 | |
 | `dns` | AdGuard Home, DNS for the network. Custom `*.home.tracepanic.com` names live in its DNS rewrites. | port 53. Admin UI at `http://dns.home.tracepanic.com` |
 
 Stacks that sit behind Caddy join the external Docker network `proxy`. Create it once on a new machine with `docker network create proxy`.
+
+
+## Remote access: Tailscale
+
+The server is `server1` on the tailnet `kooka-diphda.ts.net`, at `100.121.253.121`. Nothing is exposed to the public internet.
+
+- **At home:** devices use AdGuard and the `*.home.tracepanic.com` names.
+- **Away:** devices reach `https://server1.kooka-diphda.ts.net` (Immich) and SSH to `server1`. DNS stays with the local network. No tailnet nameserver points at AdGuard, by design.
+- The server runs with `--accept-dns=false` so AdGuard stays its resolver.
+- HTTPS for Immich comes from Tailscale Serve, which forwards to Caddy:
+
+```sh
+sudo tailscale up --hostname=server1 --accept-dns=false
+sudo tailscale serve --bg --https=443 http://127.0.0.1:80
+```
+
+Caddy routes `server1.kooka-diphda.ts.net` to Immich. Serve keeps its config across reboots.
 
 ## Everyday commands
 

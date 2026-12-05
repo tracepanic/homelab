@@ -40,7 +40,7 @@ Follow the backup and restore page in the Immich docs, using a dump from `data/i
 ## Rebuilding the machine
 
 1. Install Arch Linux with `linux-lts`. Create user `tracepanic` in the `wheel` and `docker` groups.
-2. Install `docker docker-compose git beep`. Enable `docker` and `systemd-networkd`.
+2. Install `docker docker-compose git beep tailscale smartmontools`. Enable `docker`, `systemd-networkd`, `tailscaled` and `smartd`.
 3. Clone this repo to `~/homelab` and run `bin/host-sync apply`.
 4. Enable `battery-alarm.service`. Link `bin/lab` to `/usr/local/bin/lab`.
 5. Restore `data/` and every `.env` file from backup.
