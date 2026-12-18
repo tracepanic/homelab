@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-STORE=@b2
+LOCAL=@local
+REMOTE=@b2
 HOMELAB=/home/tracepanic/homelab
 status=0
 
@@ -13,32 +14,48 @@ run() {
   fi
 }
 
-run plakar at "$STORE" backup -no-progress -tag immich,nightly \
+prune() {
+  run plakar at "$1" prune -tag nightly -group-by tag \
+    -days 30 -per-day 1 -weeks 26 -per-week 1 -apply
+}
+
+full_check_latest() {
+  local store=$1 tag id
+  for tag in immich homelab; do
+    id=$(plakar at "$store" ls -tag "$tag" -latest | awk 'NR == 1 { print $2 }')
+    if [[ -n "$id" ]]; then
+      run plakar at "$store" check "$id"
+    else
+      echo "FAILED: no $tag snapshot to check in $store" >&2
+      status=1
+    fi
+  done
+}
+
+run plakar at "$LOCAL" backup -no-progress -tag immich,nightly \
   -ignore "$HOMELAB/data/immich/photos/thumbs" \
   -ignore "$HOMELAB/data/immich/photos/encoded-video" \
   "$HOMELAB/data/immich/photos"
 
-run plakar at "$STORE" backup -no-progress -tag homelab,nightly \
+run plakar at "$LOCAL" backup -no-progress -tag homelab,nightly \
   -ignore "$HOMELAB/data/immich" \
   -ignore "$HOMELAB/data/adguard/data/querylog.json*" \
   "$HOMELAB"
 
-run plakar at "$STORE" prune -tag nightly -group-by tag \
-  -days 30 -per-day 1 -weeks 26 -per-week 1 -apply
+prune "$LOCAL"
+run plakar at "$LOCAL" check -fast
 
-run plakar at "$STORE" check -fast
+run plakar at "$LOCAL" sync to "$REMOTE"
+prune "$REMOTE"
+run plakar at "$REMOTE" check -fast
 
 if [[ "$(date +%u)" == 7 ]]; then
-  for tag in immich homelab; do
-    id=$(plakar at "$STORE" ls -tag "$tag" -latest | awk 'NR == 1 { print $2 }')
-    if [[ -n "$id" ]]; then
-      run plakar at "$STORE" check "$id"
-    else
-      echo "FAILED: no $tag snapshot to check" >&2
-      status=1
-    fi
-  done
-  run plakar at "$STORE" maintenance
+  full_check_latest "$LOCAL"
+  if (( 10#$(date +%d) <= 7 )); then
+    full_check_latest "$REMOTE"
+  fi
+  run plakar at "$LOCAL" maintenance
+  run plakar at "$REMOTE" maintenance
 fi
 
 exit "$status"
