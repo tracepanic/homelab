@@ -19,12 +19,13 @@ prune() {
     -days 30 -per-day 1 -weeks 26 -per-week 1 -apply
 }
 
-full_check_latest() {
+check_latest() {
   local store=$1 tag id
+  shift
   for tag in immich homelab; do
     id=$(plakar at "$store" ls -tag "$tag" -latest | awk 'NR == 1 { print $2 }')
     if [[ -n "$id" ]]; then
-      run plakar at "$store" check "$id"
+      run plakar at "$store" check "$@" "$id"
     else
       echo "FAILED: no $tag snapshot to check in $store" >&2
       status=1
@@ -47,12 +48,12 @@ run plakar at "$LOCAL" check -fast
 
 run plakar at "$LOCAL" sync to "$REMOTE"
 prune "$REMOTE"
-run plakar at "$REMOTE" check -fast
+check_latest "$REMOTE" -fast
 
 if [[ "$(date +%u)" == 7 ]]; then
-  full_check_latest "$LOCAL"
+  check_latest "$LOCAL"
   if (( 10#$(date +%d) <= 7 )); then
-    full_check_latest "$REMOTE"
+    check_latest "$REMOTE"
   fi
   run plakar at "$LOCAL" maintenance
   run plakar at "$REMOTE" maintenance

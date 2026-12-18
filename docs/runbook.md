@@ -47,7 +47,7 @@ Both also carry the `nightly` tag. Then the job:
 
 1. Prunes `@local`, keeping one snapshot a day for 30 days and one a week for 26 weeks, per tag.
 2. Runs `check -fast` on `@local`.
-3. Syncs new snapshots to `@b2`, prunes `@b2` with the same policy and runs `check -fast` on it.
+3. Syncs new snapshots to `@b2`, prunes `@b2` with the same policy and runs `check -fast` on the latest `immich` and `homelab` snapshots there. A fast check of the whole B2 store takes about 35 minutes per Immich snapshot, so it would not finish overnight.
 4. On Sundays, runs a full check of the latest `immich` and `homelab` snapshots in `@local`, then `maintenance` on both stores.
 5. On the first Sunday of the month, also runs a full check of those snapshots in `@b2`. A full check downloads the data, so it counts against the B2 download cap.
 
