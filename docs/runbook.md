@@ -14,7 +14,7 @@ Reboot afterwards if `linux-lts`, `systemd` or `glibc` were upgraded. Compare `u
 
 Check what has a newer image before pulling. Read the release notes for anything that jumps a minor or major version.
 
-- **Immich:** follow the release notes. When a release changes the pinned `redis` or `database` image digests, copy them from that release's `docker-compose.yml` into `compose/immich/compose.yml`. `IMMICH_VERSION=v3` in `.env` tracks the latest 3.x release.
+- **Immich:** follow the release notes. When a release changes the pinned `redis` or `database` image digests, copy them from that release's `docker-compose.yml` into `compose/immich/compose.yml`. `IMMICH_VERSION=v4` in `.env` tracks the latest 4.x release. A new major version needs the release notes and migration guide first.
 - **AdGuard:** back up `config/adguard/` first. If AdGuard is down, the server and the whole network lose DNS.
 - **Caddy:** patch updates are safe.
 
