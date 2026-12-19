@@ -46,7 +46,22 @@ run plakar at "$LOCAL" backup -no-progress -tag homelab,nightly \
 prune "$LOCAL"
 run plakar at "$LOCAL" check -fast
 
+snapshot_ids() {
+  plakar at "$1" ls | awk '{ print $2 }' | sort
+}
+
+# sync exits 0 even when a snapshot fails to upload
+verify_sync() {
+  local missing
+  missing=$(comm -23 <(snapshot_ids "$LOCAL") <(snapshot_ids "$REMOTE"))
+  if [[ -n "$missing" ]]; then
+    echo "FAILED: missing on $REMOTE after sync:" $missing >&2
+    status=1
+  fi
+}
+
 run plakar at "$LOCAL" sync to "$REMOTE"
+verify_sync
 prune "$REMOTE"
 check_latest "$REMOTE" -fast
 
